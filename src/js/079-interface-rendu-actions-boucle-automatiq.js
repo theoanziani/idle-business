@@ -245,10 +245,6 @@ const ACT={
   speed:el=>{ ui.speed=+el.dataset.v; render(); },
   startnew:async el=>{ const slot=+el.dataset.i||svFree()||1; const name=($('#in-name').value||'Ma Holding').trim().slice(0,40)||'Ma Holding'; const cap=+$('#sel-cap').value; const df=$('#sel-diff')? $('#sel-diff').value : 'hard'; const md=$('#sel-mode')? $('#sel-mode').value : 'classic'; await svNewGame(slot,name,cap,df,md); ui.tab='home'; ui.delta=null; ui.modal=null; mount(); render(); },
   /* raccourcis */
-  baradd:el=>{ const B=navBar(); if(B.l.length+B.r.length>=PINMAX){ toast('Barre pleine : retirez un raccourci.','bad'); return; } (B.l.length<=B.r.length? B.l : B.r).push(el.dataset.i); ui.bar=B; saveUI(); render(); },
-  barrm:el=>{ const B=navBar(); B.l=B.l.filter(k=>k!==el.dataset.i); B.r=B.r.filter(k=>k!==el.dataset.i); ui.bar=B; saveUI(); render(); },
-  barmove:el=>{ const B=navBar(), k=el.dataset.i, d=+el.dataset.v, s=B.l.includes(k)?'l':'r', a=B[s], i=a.indexOf(k), j=i+d; if(j<0||j>=a.length) return; a.splice(i,1); a.splice(j,0,k); ui.bar=B; saveUI(); render(); },
-  barside:el=>{ const B=navBar(), k=el.dataset.i, from=B.l.includes(k)?'l':'r', to=from==='l'?'r':'l'; if(B[to].length>=2){ toast('Deux raccourcis au maximum de chaque côté.','bad'); return; } B[from]=B[from].filter(x=>x!==k); B[to].push(k); ui.bar=B; saveUI(); render(); },
   barreset:()=>{ ui.bar={l:BARDEF.l.slice(),r:BARDEF.r.slice()}; saveUI(); render(); toast('Barre rétablie.','good'); },
   /* agence de recrutement */
   agupgrade:()=>after(agencyUpgrade(),'Agence améliorée.'),

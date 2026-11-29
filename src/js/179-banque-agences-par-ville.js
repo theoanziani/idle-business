@@ -79,3 +79,6 @@ ACT.bkopen=el=>after(bOpen(ui.bkc,el.dataset.v));
 ACT.bkatm=el=>after(bAtm(+el.dataset.v));
 ACT.bkup=el=>after(bUp(+el.dataset.v));
 ACT.bkclose=el=>{ const p=bPt(+el.dataset.v); if(!p) return; ask('Fermer l’agence de '+bCityOf(p.c,p.k)[1],'Vous récupérez <b>'+eur(Math.round(.6*bSum(p)),0)+'</b> (60 % du coût). Ses distributeurs ferment aussi.','Fermer',()=>{ ui.modal=null; ui.bks=null; after(bClose(p.id)); }); };
+/* barre du bas : mémorisée aussi dans la partie (elle suit la sauvegarde, même si le stockage de l'interface est vidé) */
+{ const _su=saveUI; saveUI=function(){ _su(); if(S){ S.bar=navBar(); scheduleSave(); } }; }
+{ const _r=render; render=function(){ if(S&&ui.barS!==S){ ui.barS=S; if(S.bar&&Array.isArray(S.bar.l)&&Array.isArray(S.bar.r)) ui.bar=S.bar; else S.bar=navBar(); } return _r.apply(this,arguments); }; }

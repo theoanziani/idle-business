@@ -1,12 +1,6 @@
 /* ============================================================
    MENU PLUS ET AGENCE DE RECRUTEMENT
    ============================================================ */
-function barRow(k,s,i,n){
-  const mv=(d,sym,lab,dis)=>'<button class="ib" data-a="barmove" data-i="'+k+'" data-v="'+d+'" aria-label="'+lab+' '+esc(NAVLBL(k))+'"'+(dis?' disabled':'')+'>'+sym+'</button>';
-  return '<div class="barit"><b>'+esc(NAVLBL(k))+'</b><span class="ibs">'+mv(-1,'↑','Monter',i===0)+mv(1,'↓','Descendre',i===n-1)+
-    '<button class="ib" data-a="barside" data-i="'+k+'" aria-label="Passer '+esc(NAVLBL(k))+' de l’autre côté">⇄</button>'+
-    '<button class="ib dng" data-a="barrm" data-i="'+k+'" aria-label="Retirer '+esc(NAVLBL(k))+' de la barre">×</button></span></div>';
-}
 const MGROUPS=[['Sociétés',['agency','logi','rivals','cities']],['Finance',['markets','bank','books']],['Immobilier et luxe',['immo','luxe','auction']],['Pouvoir',['pol']],['Aide',['guide','set']]];
 const MDESC={agency:'Recrutement, RH, directeurs',logi:'Production, contrats, transport',rivals:'Concurrents, rachats, classement',cities:'Achat de villes et de pays',markets:'Bourse, crypto, start-ups',bank:'Votre banque',fx:'Comptes et conversions',books:'Grand livre, impôts, emprunts',immo:'Biens locatifs',luxe:'Voitures, yachts, art, pays',auction:'Enchères et collection',pol:'Lois, élections, offshore',guide:'Toutes les règles',set:'Sauvegardes, affichage'};
 function vPlus(){
@@ -18,18 +12,6 @@ function vPlus(){
   MGROUPS.forEach(([g,ks])=>{ const items=ks.map(k=>MENU.find(x=>x[0]===k)).filter(Boolean); items.forEach(x=>seen.add(x[0])); if(items.length) h+='<div class="cat-h">'+g+'</div><div class="tiles">'+items.map(tile).join('')+'</div>'; });
   const rest=MENU.filter(x=>!seen.has(x[0])); if(rest.length) h+='<div class="tiles">'+rest.map(tile).join('')+'</div>';
   return h;
-}
-
-/* Éditeur de la barre du bas : ouvert depuis Réglages > Barre du bas (fenêtre « baredit ») */
-function barEditor(){
-  const B=navBar(), used=B.l.concat(B.r), full=used.length>=PINMAX;
-  const side=(a,lab)=>'<div class="bars"><div class="tag">'+lab+'</div>'+(a.length? a.map((k,i)=>barRow(k,lab,i,a.length)).join('') : '<div class="sub">Aucun raccourci.</div>')+'</div>';
-  const free=MENU.filter(x=>!used.includes(x[0]));
-  return '<div class="stack"><div class="row bar-prev">'+B.l.map(k=>pill(NAVLBL(k))).join('')+pill('Sociétés')+pill('Accueil','info')+B.r.map(k=>pill(NAVLBL(k))).join('')+pill('Plus')+'</div>'+
-    side(B.l,'À gauche d’Accueil')+side(B.r,'À droite d’Accueil')+
-    '<div class="tag">Ajouter ('+used.length+'/'+PINMAX+')</div>'+
-    (full? '<div class="sub">Barre pleine.</div>' : '<div class="row">'+free.map(x=>'<button class="btn sm" data-a="baradd" data-i="'+x[0]+'">+ '+esc(x[1])+'</button>').join('')+'</div>')+
-    '<div>'+btn('Rétablir par défaut','barreset',{c:'sm ghost'})+'</div></div>';
 }
 
 function vAgency(){
