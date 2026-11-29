@@ -94,7 +94,7 @@ function bkStages(){ const B=S.bank, n=bStg(), eq=bankEquity();
     (n>=3? '<div class="bs-req"><span>Test de résistance<small>chaque année, le '+(B.frz&&S.day<B.frz?'gel des prêts court jusqu’au '+dateS(B.frz):'prochain dans '+plu((180-S.day%360+360)%360||360,'jour'))+'</small></span><b class="'+(B.st5===0?'neg':'pos')+'">'+(B.st5===undefined?'—':B.st5?'Réussi':'Échoué')+'</b></div>' : '')+
     (ownDebt()? '<div class="bs-req"><span>Prêts à vos sociétés<small>limite : 25 % des fonds propres</small></span><b>'+eur(ownDebt(),0)+'</b></div>' : ''));
   return h; }
-{ const _bo=bkOwn; bkOwn=function(){ const h=_bo(); return S.bank.lic? bkStages()+h : h; }; }
+{ const _bo=bkOwn; bkOwn=function(){ const h=_bo(); return S.bank.lic? bkStages()+bkNet()+h : h; }; }
 (function(){ const st=document.createElement('style'); st.textContent=`
 .ch-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ch-row b{font-size:17px}
 .bs-st{display:flex;margin:6px 0 12px}.bs-st div{flex:1;text-align:center;font:800 10.5px var(--f-body);color:var(--ink-3)}.bs-st i{display:block;width:30px;height:30px;margin:0 auto 5px;border-radius:50%;border:2px solid var(--line);font-style:normal;line-height:27px;font-size:13px}

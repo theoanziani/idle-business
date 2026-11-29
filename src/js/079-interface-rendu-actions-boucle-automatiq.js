@@ -204,7 +204,6 @@ const ACT={
   banklic:()=>after(bankLicence(),'Licence obtenue.'),
   bankfees:el=>{ S.bank.fees=+el.dataset.v; after(); },
   bankmkt:el=>{ S.bank.mk=+el.dataset.v; after(); },
-  bankbranch:()=>after(buyBranch(),'Agence ouverte.'), bankatm:()=>after(buyAtm(),'Distributeur installé.'),
   bankinj:()=>{ const a=readIn('in-cap'); ui.qty.cap=''; after(bankInject(a),'Capital injecté.'); },
   bankwd:()=>{ const a=readIn('in-cap'); ui.qty.cap=''; after(bankWithdraw(a),'Capital retiré.'); },
   bankacc:el=>after(acceptApp(+el.dataset.i)), bankref:el=>after(refuseApp(+el.dataset.i)),

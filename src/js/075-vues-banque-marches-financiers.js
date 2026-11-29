@@ -36,7 +36,7 @@ function vBank(){
     '<div class="stack"><label for="sl-rl"><b>Taux de base des prêts</b> : <span id="lb-rl" class="num">'+B.rl.toFixed(1)+' %</span> <span class="sub">(+ prime de risque selon la note)</span></label><input type="range" id="sl-rl" min="2" max="25" step="0.1" value="'+B.rl+'" data-live="lb-rl" data-fmt="p1" data-ch="setrl"></div>'+
     '<div class="row"><b>Frais bancaires</b><div class="seg">'+['Bas','Standard','Élevés'].map((t,i)=>'<button class="'+(B.fees===i?'on':'')+'" data-a="bankfees" data-v="'+i+'">'+t+'</button>').join('')+'</div></div>'+
     '<div class="row"><b>Campagne marketing</b><div class="seg">'+[0,1,2,3].map(i=>'<button class="'+(B.mk===i?'on':'')+'" data-a="bankmkt" data-v="'+i+'" title="'+eur(D.BANK.mktCost[i]*(1+0.5*tierNow()),0)+' / jour">'+['Aucune','Légère','Forte','Massive'][i]+'</button>').join('')+'</div></div>'+
-    '<div class="row sp"><span><b>'+B.br+'</b> agence(s) · <b>'+B.atm+'</b> distributeur(s)</span><span class="row">'+btn('Agence : '+eur(D.BANK.branchCost*(1+0.15*(B.br-1)),0),'bankbranch',{c:'sm'})+btn('Distributeur : '+eur(D.BANK.atmCost,0),'bankatm',{c:'sm'})+'</span></div></div>')+
+    '</div>')+
     card('Capital et crédit',
     '<div class="stack"><div class="sub"></div><div class="row"><label for="in-cap" class="sr">Montant</label><input class="inp w" id="in-cap" inputmode="numeric" placeholder="Montant en €" value="'+(ui.qty.cap||'')+'">'+btn('Injecter','bankinj',{c:'sm pri'})+btn('Retirer','bankwd',{c:'sm'})+'</div>'+
     '<div class="sep"></div><b>Politique de crédit</b>'+

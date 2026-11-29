@@ -45,17 +45,6 @@ function bankWithdraw(a){
   B.res-=a; payCap('bank','Retrait de capital de la banque',a); return ok();
 }
 function setBankRate(k,v){ const B=S.bank; if(k==='rd') B.rd=clamp(Math.round(v*10)/10,0,12); if(k==='rl') B.rl=clamp(Math.round(v*10)/10,2,25); }
-function buyBranch(){
-  const B=S.bank; if(B.br>=12*bStg()) return err('Réseau complet : '+12*bStg()+' agences maximum à cette étape.');
-  const c=D.BANK.branchCost*(1+0.15*(B.br-1)); if(S.cash<c) return err('Trésorerie insuffisante : '+eur(c)+' requis.');
-  payCap('bank','Ouverture d’une agence',-c); B.br++; return ok();
-}
-function buyAtm(){
-  const B=S.bank; if(B.atm>=60*bStg()) return err('Réseau de distributeurs complet à cette étape.');
-  if(S.cash<D.BANK.atmCost) return err('Trésorerie insuffisante.');
-  payCap('bank','Installation d’un distributeur',-D.BANK.atmCost); B.atm++; return ok();
-}
-
 function genApp(){
   const t=wpick(APP_TYPES,x=>x.w), tier=tierNow();
   const g=D.BANK.grades[(()=>{ let r=rnd(),i=0; for(;i<4;i++){ r-=t.gw[i]; if(r<=0) break; } return i; })()];
