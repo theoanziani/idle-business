@@ -31,13 +31,11 @@ function cardSvg(i,bal){ const c=CARDS[i], u='cd'+c.k, W=340, H=214;
     let s='<defs><linearGradient id="'+u+'b" x1="0" y1="0" x2="1" y2="1">'+st+'</linearGradient><linearGradient id="'+u+'c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEBB5"/><stop offset=".5" stop-color="#D9AE4E"/><stop offset="1" stop-color="#A97C22"/></linearGradient>'+
       '<linearGradient id="'+u+'h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9BD2"/><stop offset=".25" stop-color="#9BE7FF"/><stop offset=".5" stop-color="#C8FF9B"/><stop offset=".75" stop-color="#FFE29B"/><stop offset="1" stop-color="#C29BFF"/></linearGradient>'+
       '<linearGradient id="'+u+'f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9C7424"/><stop offset=".3" stop-color="#F7DE8E"/><stop offset=".55" stop-color="#B98A2C"/><stop offset=".8" stop-color="#FBE7A6"/><stop offset="1" stop-color="#9C7424"/></linearGradient>'+
-      '<linearGradient id="'+u+'s" x1="0" y1="0" x2="1" y2="0"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
       '<filter id="'+u+'g"><feTurbulence type="fractalNoise" baseFrequency="'+(c.metal?'1.6 .02':'.9')+'" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .10 0"/></filter>'+
       '<clipPath id="'+u+'k"><rect width="'+W+'" height="'+H+'" rx="16"/></clipPath></defs><g clip-path="url(#'+u+'k)"><rect width="'+W+'" height="'+H+'" fill="url(#'+u+'b)"/><rect width="'+W+'" height="'+H+'" filter="url(#'+u+'g)"/>';
     if(c.pat!=='wave') s+=cdGuill(270,60,36,95,38,c.pc,c.po)+cdGuill(60,190,28,70,26,c.pc,c.po*.7);
     if(c.pat!=='guill') s+=cdWave(c.pc,c.po*.6);
     if(c.crest) s+='<g transform="translate(250,108)" opacity=".18" fill="none" stroke="'+c.pc+'" stroke-width="1.2">'+[...Array(12)].map((_,a)=>'<path d="M0 0 L'+(60*Math.cos(a/6*Math.PI)).toFixed(1)+' '+(60*Math.sin(a/6*Math.PI)).toFixed(1)+'"/>').join('')+'<circle r="30"/><circle r="44"/></g><g transform="translate(254,108)"><path d="M-18 6 L-22 -12 L-10 -3 L0 -16 L10 -3 L22 -12 L18 6 Z" fill="url(#'+u+'f)" stroke="#6E4E12" stroke-width=".6"/><rect x="-18" y="7" width="36" height="5" rx="1.5" fill="url(#'+u+'f)"/></g>';
-    s+='<rect class="cd-shine" width="'+W+'" height="'+H+'" fill="url(#'+u+'s)"/>';
     s+='<g transform="translate(34,34)"><circle r="15" fill="none" stroke="'+F+'" stroke-width="1.4"/><circle r="11" fill="none" stroke="'+F+'" stroke-width=".6" opacity=".7"/><path d="M-6 7 V-2 L0 -8 L6 -2 V7 Z" fill="'+F+'"/><path d="M-2.5 7 V2 H2.5 V7" fill="'+c.bg[c.bg.length-1]+'"/></g>';
     s+='<text x="56" y="31" font-weight="900" font-size="13" letter-spacing="3" fill="'+F+'">IDLE BANK</text><text x="56" y="44" font-weight="700" font-size="8" letter-spacing="2" fill="'+c.acc+'" opacity=".85">'+c.sub+'</text><text x="'+(W-18)+'" y="36" text-anchor="end" font-weight="900" font-size="12" letter-spacing="2.5" fill="'+F+'">'+c.n.toUpperCase()+'</text>';
     s+='<g transform="translate(24,72)"><rect width="46" height="36" rx="7" fill="url(#'+u+'c)" stroke="#8a6a20" stroke-width=".6"/><path d="M0 12 H15 M0 24 H15 M31 12 H46 M31 24 H46 M15 0 V36 M31 0 V36 M15 18 H31" stroke="#7a5a18" stroke-width=".9" fill="none" opacity=".75"/><rect x="15" y="9" width="16" height="18" rx="3" fill="none" stroke="#7a5a18" stroke-width=".9" opacity=".75"/></g>';
@@ -48,7 +46,7 @@ function cardSvg(i,bal){ const c=CARDS[i], u='cd'+c.k, W=340, H=214;
     CDK[i]={s,F}; }
   const K=CDK[i], mid= bal===undefined? '<text x="24" y="146" font-family="JetBrains Mono,monospace" font-size="17" letter-spacing="1.5" fill="'+K.F+'">4821  '+[1371,2213,977].map(m=>String((1000+i*m)%9000+1000)).join('  ')+'</text>'
     : '<text x="24" y="132" font-weight="800" font-size="10" letter-spacing="1" fill="'+CARDS[i].acc+'">SOLDE DISPONIBLE</text><text x="24" y="160" font-weight="900" font-size="27" fill="'+K.F+'">'+esc(eur(bal,0))+'</text>';
-  return '<svg class="cd-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Carte '+CARDS[i].n+'" style="font-family:var(--f-body)">'+K.s+mid+'<rect x=".5" y=".5" width="'+(W-1)+'" height="'+(H-1)+'" rx="15.5" fill="none" stroke="#fff" stroke-opacity=".25"/></g></svg>'; }
+  return '<div class="cd-w"><svg class="cd-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Carte '+CARDS[i].n+'" style="font-family:var(--f-body)">'+K.s+mid+'<rect x=".5" y=".5" width="'+(W-1)+'" height="'+(H-1)+'" rx="15.5" fill="none" stroke="#fff" stroke-opacity=".25"/></g></svg><i class="cd-sh" style="animation-delay:-'+(Date.now()%6000)+'ms"></i></div>'; }
 /* ---------- effets ---------- */
 debtRate=function(){ return Math.max(.5,S.macro.rate+crGrade()[2]-PR_RATE*prRank()); };
 const debtRateEff = () => debtRate()*(1-cardLoan());
@@ -117,18 +115,21 @@ bkAccount=function(){ const G=crGrade(), d=debtTotal(), lim=debtLimit(), rt=debt
   h+=card('Livret d’épargne','<div class="row"><label class="sr" for="in-liv">Montant</label><input class="inp w" id="in-liv" inputmode="numeric" placeholder="Montant en €" value="'+(ui.qty.liv||'')+'" data-q="liv">'+btn('Déposer','livdep',{c:'sm pri'})+btn('Retirer','livwd',{c:'sm'})+'</div>');
   return h+invCard()+autoCard(); };
 (function(){ const st=document.createElement('style'); st.textContent=`
-.cd-svg{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7)}
-.cd-hero .cd-svg{max-width:420px;margin:0 auto}
-.cd-shine{animation:cdshine 6s ease-in-out infinite}@keyframes cdshine{0%,60%{transform:translateX(-340px)}100%{transform:translateX(340px)}}
+.cd-w{position:relative;overflow:hidden;border-radius:16px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7);transform:translateZ(0)}
+.cd-svg{display:block;width:100%;height:auto}
+.cd-hero .cd-w{max-width:420px;margin:0 auto}
+.cd-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);will-change:transform;animation:cdshine 6s ease-in-out infinite}
+@keyframes cdshine{0%,60%{transform:translate3d(-100%,0,0)}100%{transform:translate3d(100%,0,0)}}
+.cd-opt:not(.on) .cd-sh{animation:none;opacity:0}
 .cd-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.cd-rail::-webkit-scrollbar{display:none}
-.cd-opt{flex:0 0 78%;max-width:300px;scroll-snap-align:start;position:relative;padding:10px;border-radius:18px;background:var(--paper-2);border:2px solid transparent}.cd-opt.on{border-color:#F2C14E}.cd-opt.lock .cd-svg{filter:grayscale(.6) brightness(.8)}
+.cd-opt{flex:0 0 78%;max-width:300px;scroll-snap-align:start;position:relative;padding:10px;border-radius:18px;background:var(--paper-2);border:2px solid transparent}.cd-opt.on{border-color:#F2C14E}.cd-opt.lock .cd-w{filter:grayscale(.6) brightness(.8)}
 .cd-opt b{display:block;font-size:16px;margin-top:10px}.cd-fee{color:#C9971F;font-weight:900;font-size:13px}.cd-opt ul{margin:6px 0 10px;padding-left:16px;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
 .cd-cur{position:absolute;top:16px;right:16px;z-index:2;background:#F2C14E;color:#000;font:900 10px var(--f-body);padding:2px 8px;border-radius:9px}
 .sw{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;border:0;flex:0 0 auto}.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:#2FBF71}.sw.on::after{left:21px}
 .num.pos{color:var(--green)}
 .iv-r{padding:10px 0;border-bottom:1px solid var(--line)}.iv-r:last-child{border:0}.iv-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.iv-h>span:first-child{display:flex;flex-direction:column;font-weight:800}.iv-h small{font-weight:600;font-size:12px;color:var(--ink-3)}.iv-h svg{vertical-align:-3px;margin-right:6px}
 .iv-a{display:flex;gap:8px;margin-top:8px}.iv-a .inp{flex:1;min-width:0}
-@media (prefers-reduced-motion:reduce){.cd-shine{animation:none;opacity:0}}`; document.head.appendChild(st); })();
+@media (prefers-reduced-motion:reduce){.cd-sh{animation:none;opacity:0}}`; document.head.appendChild(st); })();
 
 /* la rangée des cartes s'ouvre sur la carte actuelle */
 { const _r=render; render=function(){ const x=_r.apply(this,arguments); try{ const o=document.querySelector('.cd-opt.on'), r=o&&o.parentElement; if(r&&!r.dataset.sc){ r.dataset.sc=1; r.scrollLeft=o.offsetLeft-r.offsetLeft-8; } }catch(e){} return x; }; }

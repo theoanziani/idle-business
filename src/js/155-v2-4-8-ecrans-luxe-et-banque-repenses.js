@@ -109,7 +109,7 @@ vBank=function(){ const t=ui.bk||'acc'; let h=head('Banque','');
   h+='<div class="px-tabs bk-tabs" role="tablist">'+[['acc','Mon compte'],['own',S.bank.lic?'Ma banque':'Fonder une banque']].map(x=>'<button role="tab" aria-selected="'+(t===x[0])+'" class="'+(t===x[0]?'on':'')+'" data-a="bktab" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
   return h+(t==='own'? bkOwn() : bkAccount()); };
 VIEWS.bank=vBank;
-try{ TIP1.bank='Banque : votre compte, votre note de crédit, vos emprunts et votre épargne. L’onglet voisin permet de fonder votre propre banque.'; TIP1.luxe='Luxe : chaque bien donne du prestige ; votre rang de prestige augmente les ventes de vos sociétés de luxe et baisse vos taux d’emprunt.'; }catch(e){}
+try{ TIP1.bank='Banque : votre compte, vos emprunts et votre épargne. L’onglet voisin permet de fonder votre propre banque.'; TIP1.luxe='Luxe : chaque bien donne du prestige ; votre rang de prestige augmente les ventes de vos sociétés de luxe et baisse vos taux d’emprunt.'; }catch(e){}
 
 /* V2.5.2 : plus de message de confirmation quand on recrute, cherche ou renouvelle des candidats.
    V2.5.3 : plus aucun message de confirmation nulle part ; seuls les refus et erreurs s'affichent. */

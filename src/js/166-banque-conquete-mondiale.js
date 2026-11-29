@@ -118,11 +118,26 @@ function coinLogo(sz){ const u='icl', c=100; let k=''; for(let a=0;a<120;a++){ c
     '<g style="filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.45))"><path d="M78 70 V130 M70 70 H86 M70 130 H86" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M134 80 A30 30 0 1 0 134 120" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>'+
     [[40,92,14],[40,108,10],[146,100,14]].map(([x,y,d])=>'<path d="M'+x+' '+y+' h'+d+'" stroke="#E6D2FF" stroke-width="2" opacity=".7"/><circle cx="'+(x+d)+'" cy="'+y+'" r="2.4" fill="#E6D2FF"/>').join('')+'</g></svg>'; }
 /* chaque point du globe est une agence ou un distributeur, réparti sur tout le pays de son implantation */
-const CTY_BOX={france:[42,51,-5,8],croatie:[42.4,46.5,13.5,19.5],espagne:[36,43.8,-9.3,3.3],usa:[26,48,-124,-70],bresil:[-33,5,-74,-35],chine:[20,45,100,122]};
-function wSpot(cid,i,n){ const b=CTY_BOX[cid]||CTY_BOX.france, a=i*2.39996323, r=Math.sqrt((i+.5)/n);
-  return [(b[0]+b[1])/2+(b[1]-b[0])/2*r*Math.sin(a), (b[2]+b[3])/2+(b[3]-b[2])/2*r*Math.cos(a)]; }
+const CTY_POLY={
+ france:[[51,2.5],[49.5,6.2],[48.9,8.2],[47.5,7.5],[46.2,6.1],[44,7.2],[43.5,7.5],[42.5,3],[43.3,-1.8],[46,-1.2],[48.4,-4.7],[49.7,-1.5],[50.9,1.7]],
+ croatie:[[46.5,16.5],[45.9,13.5],[44.9,14.2],[42.6,18.4],[43.5,17],[45,18.8],[45.9,18.9]],
+ espagne:[[43.6,-1.8],[43.5,-8.2],[42.1,-8.2],[41.9,-6.6],[40,-6.9],[38.5,-7.1],[37.2,-7.4],[36,-5.6],[36.7,-2],[38.7,.2],[41.3,2.2],[42.4,3.2],[42.7,.7]],
+ usa:[[49,-123],[49,-95],[48.5,-89],[46.5,-84.5],[45,-83],[43,-82.5],[43.5,-79],[45,-75],[45,-71.5],[47.3,-69],[44.8,-67],[41.5,-70],[39,-74.5],[35,-75.5],[30.5,-81],[25.2,-80.5],[25.8,-82],[29,-83],[30,-85],[29,-89.5],[29.5,-94],[26,-97.2],[29,-101],[29.7,-104.5],[31.8,-106.5],[32.5,-117],[34.5,-120.5],[40.4,-124.4],[46,-124]],
+ bresil:[[5,-60],[4,-51.5],[-1,-48],[-2.5,-40],[-7,-34.8],[-13,-38.5],[-23,-41],[-25.5,-48],[-29,-49.5],[-33.7,-53.4],[-30,-57.6],[-27,-54],[-23,-54.5],[-22,-57.5],[-17,-58],[-14,-60],[-10,-65.5],[-9,-72.5],[-4,-70],[-1,-69.5],[2,-67],[4,-64]],
+ chine:[[53.5,122.5],[49,116],[47,119.5],[42.5,111],[41.5,105],[42.8,96],[45,91],[49,87.5],[43,80],[40,73.7],[35.5,78.5],[31,79],[28,88.5],[27,92],[28.5,97],[24,98],[21.5,101.5],[22.5,106],[21.5,108],[20,110.5],[22,114],[24,118],[27,120.5],[31,122],[35,119.5],[39,118],[40,122],[39.5,124.2],[42,130.5],[44.5,131],[48,135]]};
+const wIn=(P,la,lo)=>{ let o=false; for(let i=0,j=P.length-1;i<P.length;j=i++) if((P[i][1]>lo)!==(P[j][1]>lo)&&la<(P[j][0]-P[i][0])*(lo-P[i][1])/(P[j][1]-P[i][1])+P[i][0]) o=!o; return o; };
+/* n points de terre ferme dans le pays, répartis en spirale (masque du globe : 1 = mer ; loin des côtes si possible) */
+const WSPOT={};
+function wSpots(cid,n){ const k=cid+':'+n; if(WSPOT[k]) return WSPOT[k]; const P=CTY_POLY[cid]||CTY_POLY.france, {M}=glbMask(), sea=(r,c)=>{ for(let dr=-2;dr<=2;dr++) for(let dc=-2;dc<=2;dc++){ const rr=r+dr; if(rr>=0&&rr<GLB_H&&M[rr*GLB_W+((c+dc+GLB_W)%GLB_W)]) return true; } return false; };
+  const la=P.map(p=>p[0]), lo=P.map(p=>p[1]), b=[Math.min(...la),Math.max(...la),Math.min(...lo),Math.max(...lo)], all=[], inner=[];
+  for(let r=glbCell(b[1],0)[0]; r<=glbCell(b[0],0)[0]; r++) for(let c=glbCell(0,b[2])[1]; c<=glbCell(0,b[3])[1]; c++){ if(M[r*GLB_W+c]) continue; const y=90-(r+.5)/2, x=(c+.5)/2-180; if(!wIn(P,y,x)) continue; const q=[y,x]; all.push(q); if(!sea(r,c)) inner.push(q); }
+  const pool=(inner.length>=n?inner:all).slice(), out=[];
+  for(let i=0;i<n&&pool.length;i++){ const a=i*2.39996323, r=Math.sqrt((i+.5)/n), ty=(b[0]+b[1])/2+(b[1]-b[0])/2*r*Math.sin(a), tx=(b[2]+b[3])/2+(b[3]-b[2])/2*r*Math.cos(a);
+    let bi=0, bd=1e9; for(let j=0;j<pool.length;j++){ const d=(pool[j][0]-ty)**2+((pool[j][1]-tx)*Math.cos(ty*Math.PI/180))**2; if(d<bd){ bd=d; bi=j; } }
+    out.push(pool.splice(bi,1)[0]); }
+  return WSPOT[k]=out; }
 function wBranchPts(){ const B=S.bank, cs=bCty(), tot=(B.br||0)+(B.atm||0), out=[];
-  for(let i=0;i<tot;i++){ const k=i%cs.length, n=Math.ceil((tot-k)/cs.length), p=wSpot(cs[k], Math.floor(i/cs.length), n); out.push([p[0],p[1],0]); }
+  for(let i=0;i<tot;i++){ const k=i%cs.length, n=Math.ceil((tot-k)/cs.length), q=wSpots(cs[k],n)[Math.floor(i/cs.length)]; if(q) out.push([q[0],q[1],0]); }
   return out; }
 function wGlobe(){ const w=W(), H=[48.86,2.35];
   const data={zones:WREG.filter(wOpen).map(r=>[r.lat,r.lon,.24+Math.min(.4,(w.sh[r.k]||0)/60),r.rgb,.35+Math.min(.5,(w.sh[r.k]||0)/50)]), pts:[[H[0],H[1],1]].concat(wBranchPts()), routes:WREG.filter(wOpen).map(r=>({p:glbArc(H,r.hub,60).p,c:r.c,h:.12,n:2,sp:7}))};
