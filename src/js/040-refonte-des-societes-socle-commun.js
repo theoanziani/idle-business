@@ -101,6 +101,11 @@ function dlGoal(b){ const mm=metOf(b); if(!mm||b.status!=='active') return null;
     else if(full&&!dlSkipped(b,'rel')){ try{ const C=dlRelocPick(b);
       if(C) best={n:'Déménager au '+C.bd.addr+' pour grandir (niveau '+C.mx+' au plus)', c:relocCost(b), rel:C.bd.id}; }catch(e){} } }
   return best; }
+/* prochains achats prévus par la réserve en plus de l'objectif (MET[k].plan : [{n,c,d}] ; MET[k].planUse : ce que la réserve paie) */
+function dlPlan(b){ const mm=metOf(b); try{ return mm&&mm.plan&&b.status==='active'? mm.plan(b) : []; }catch(e){ return []; } }
+function dlPlanTxt(b,g){ const L=dlPlan(b), use=metOf(b).planUse;
+  return L.length? ' Prochaines ouvertures : '+L.slice(0,2).map(x=>esc(x.n)+' ('+eur(x.c,0)+(x.d? ', ≈ '+signed(x.d,0)+' / j' : '')+')').join(' · ')+'. La réserve paie '+use+'.'
+    : g? '' : ' Aucun achat en vue pour le moment : la réserve reste limitée à trois mois de mise de côté.'; }
 /* achat d'une action métier payée sur la trésorerie, décomptée de la réserve */
 function dlAct(b,cost,fn){ if(!(cost>0)||dlBudget(b)<cost) return false; const r=fn(); if(r&&r.ok){ b.dlp=dlBudget(b)-cost; return true; } return false; }
 function dlDaily(b){

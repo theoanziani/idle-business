@@ -229,8 +229,8 @@ function shUnassign(b,pid){ const m=b.m, p=shShip(b,pid); if(!p||!p.ln) return e
 function shClose(b,lid){ const m=b.m, l=shLine(b,lid); if(!l) return err('Ligne introuvable.'); m.ln=m.ln.filter(x=>x!==l); m.fl.forEach(p=>{ if(p.ln===lid) p.ln=0; }); return ok('Ligne fermée ; ses navires sont disponibles.'); }
 function shGet(b,t,how,auto){ const m=b.m, T=SH_TY[t]; if(!T) return err('Modèle inconnu.'); const lab={lease:'Location',occ:'Achat d’occasion',new:'Commande au chantier'}[how]; if(!lab) return err('Mode inconnu.');
   const c= how==='lease'? T.ls*30 : how==='occ'? T.pr*SH_OCC : T.pr;
-  if(how==='lease'){ if(mAvail(b)<c) return err('Il faut '+eur(c,0)+' de dépôt de garantie.'); mPayCap(b,'Dépôt de garantie : '+T.n,-c); settleAccounts(); }
-  else if(!(auto? dlSpend(b,c,lab+' : '+T.n) : metBuy(b,c,lab+' : '+T.n))) return err('Trésorerie insuffisante : '+eur(c,0)+'.');
+  if(how==='lease'&&!auto){ if(mAvail(b)<c) return err('Il faut '+eur(c,0)+' de dépôt de garantie.'); mPayCap(b,'Dépôt de garantie : '+T.n,-c); settleAccounts(); }
+  else if(!(auto? dlSpend(b,c,(how==='lease'?'Dépôt de garantie':lab)+' : '+T.n) : metBuy(b,c,lab+' : '+T.n))) return err('Trésorerie insuffisante : '+eur(c,0)+'.');
   const p={id:m.nid++, t, own:how==='lease'?0:1, occ:how==='occ'?1:0, ln:0, down:0, dep:how==='lease'?c:0, yard:how==='new'? S.day+SH_YARD : 0}; m.fl.push(p);
   return ok(how==='lease'? T.n+' loué ('+eur(T.ls,0)+' par jour).' : how==='occ'? T.n+' d’occasion acheté.' : T.n+' commandé : livraison le '+dateL(p.yard)+'.'); }
 function shResale(p){ const T=SH_TY[p.t]; return T.pr*(p.occ? .35 : .65); }
@@ -279,13 +279,15 @@ function shAuto(b,mode,q){ const m=b.m;
 /* V1.5.8 : en délégation totale, la réserve achète aussi des terminaux et remplace les navires loués des lignes rentables */
 function shNextTm(b){ const m=b.m; return Object.values(SH_PT).filter(a=>a.tm&&!m.tm.includes(a.id)&&shTmReq(b,a.id)<=m.img).sort((x,y)=>shTmCost(x.id)-shTmCost(y.id))[0]; }
 function shLeasedOnGood(b){ const m=b.m; return m.fl.filter(p=>!p.own&&p.ln&&SH_TY[p.t].k==='box').map(p=>({p,l:shLine(b,p.ln)})).filter(x=>x.l&&(x.l.st||shLineDay(b,x.l)).net>0).sort((x,y)=>SH_TY[x.p.t].pr-SH_TY[y.p.t].pr)[0]; }
-function shNewLine(b,q){ const m=b.m; const cands=[]; m.tm.forEach(h=>shDests(b,h).filter(x=>!shCanLine(b,h,x.id)).forEach(x=>cands.push([h,x])));
+/* lignes envisageables, classées par gain, avec un navire fictif (acheté d'occasion si la réserve le permet, sinon loué) */
+function shCands(b){ const m=b.m, cands=[], sc=[], own=mDlp(b)>=SH_TY.p5.pr*SH_OCC*1.2; m.tm.forEach(h=>shDests(b,h).filter(x=>!shCanLine(b,h,x.id)).forEach(x=>cands.push([h,x])));
+  if(cands.length){ const t={id:-7, t:'p5', own:own?1:0, occ:own?1:0, ln:-1, down:0, dep:0, yard:0}; m.fl.push(t);
+    cands.forEach(([h,x])=>{ const l={id:-1, a:h, b:x.id, p:1}; m.ln.push(l); const v=shLineDay(b,l).net; if(v>0) sc.push([v,[h,x.id]]); m.ln.pop(); }); m.fl.pop(); }
+  return {cands, sc:sc.sort((x,y)=>y[0]-x[0]), own}; }
+function shNewLine(b,q){ const m=b.m; const {cands,sc,own}=shCands(b);
   if(!cands.length){ if(!m.tm.length) return false; const h=m.tm.filter(t=>((m.ext&&m.ext[t])||0)<3).sort((x,y)=>shTmUsed(b,y)-shTmUsed(b,x))[0]; return !!h&&dlCan(b,shExtCost(b,h),'Quais')&&shExt(b,h,true).ok; }   /* V2.5.7 : quais ajoutés au terminal le plus chargé qui n'est pas au maximum (avant : toujours le plus chargé, bloqué une fois plein) */
-  const own=mDlp(b)>=SH_TY.p5.pr*SH_OCC*1.2; if(!own&&mDlp(b)<=SH_TY.p5.ls*30) return false;
-  /* étude avec un navire fictif : rien n’est acheté si aucune ligne n’est rentable */
-  const t={id:-7, t:'p5', own:own?1:0, occ:own?1:0, ln:-1, down:0, dep:0, yard:0}; m.fl.push(t); const sc=[];
-  cands.forEach(([h,x])=>{ const l={id:-1, a:h, b:x.id, p:1}; m.ln.push(l); const v=shLineDay(b,l).net; if(v>0) sc.push([v,[h,x.id]]); m.ln.pop(); });
-  m.fl.pop(); if(!sc.length) return false; sc.sort((x,y)=>y[0]-x[0]);
+  if(!own&&mDlp(b)<=SH_TY.p5.ls*30) return false;
+  if(!sc.length) return false;
   const k= rnd()<(1-q)*.8? Math.floor(rnd()*Math.min(5,sc.length)) : 0;
   const r=shGet(b,'p5',own?'occ':'lease',true); if(!r.ok) return false; const p=m.fl[m.fl.length-1]; return shOpen(b,sc[k][1][0],sc[k][1][1],p.id).ok; }
 function shInvest(b){ const m=b.m, T=shNextTm(b);
@@ -297,6 +299,13 @@ const shBuyOutCost = p => Math.max(0,SH_TY[p.t].pr*SH_OCC-(p.dep||0));
 function shBuyOut(b,id,auto){ const m=b.m, p=m.fl.find(x=>x.id===id); if(!p) return err('Navire introuvable.'); if(p.own) return err('Ce navire vous appartient déjà.'); const T=SH_TY[p.t], c=shBuyOutCost(p);
   if(!(auto? dlSpend(b,c,'Rachat : '+T.n) : metBuy(b,c,'Rachat d’un navire loué : '+T.n))) return err('Trésorerie insuffisante : '+eur(c,0)+'.');
   p.own=1; p.occ=1; p.dep=0; return ok(T.n+' racheté '+eur(c,0)+' : il n’y a plus de loyer.'); }
+const SHPLAN={};
+MET.shipping.planUse='les nouvelles lignes (navire d’occasion ou dépôt de garantie d’un navire loué), les quais, les terminaux et l’achat, la location ou le rachat de navires';
+MET.shipping.plan=function(b){ const c=SHPLAN[b.id]; if(c&&c.d===S.day&&c.n===b.m.ln.length&&c.f===b.m.fl.length) return c.v;
+  const {cands,sc,own}=shCands(b), out=[], T=SH_TY.p5;
+  if(!cands.length){ const h=b.m.tm.filter(t=>((b.m.ext&&b.m.ext[t])||0)<3).sort((x,y)=>shTmUsed(b,y)-shTmUsed(b,x))[0]; if(h) out.push({n:'quais à '+shPt(h).n,c:shExtCost(b,h)}); }
+  sc.slice(0,3).forEach(x=>out.push({n:'ligne '+shPt(x[1][0]).n+' – '+shPt(x[1][1]).n+' ('+(own?'navire d’occasion':'navire loué')+')', c:own? T.pr*SH_OCC : T.ls*30, d:x[0]}));
+  SHPLAN[b.id]={d:S.day,n:b.m.ln.length,f:b.m.fl.length,v:out}; return out; };
 MET.shipping.goal=function(b){ const m=b.m; if(m.tm.length&&m.tm.every(h=>shTmUsed(b,h)>=shTmCap(b,h))){ const h=m.tm[0]; if((m.ext&&m.ext[h]||0)<3) return {n:'Quais à '+shPt(h).n, c:shExtCost(b,h), act:'ext', arg:h}; } const T=shNextTm(b); if(T) return {n:'Terminal à '+T.n, c:shTmCost(T.id), act:'tm', arg:T.id}; const x=shLeasedOnGood(b); return x? {n:'Rachat du '+SH_TY[x.p.t].n+' loué', c:shBuyOutCost(x.p), act:'own', arg:x.p.id} : null; };
 function shData(){ return {SH_PT, SH_TY, SH_RG, SH_NB}; }
 

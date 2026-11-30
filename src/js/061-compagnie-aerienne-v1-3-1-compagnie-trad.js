@@ -214,7 +214,7 @@ function alAssign(b,lid,pid){ const m=b.m, l=alLine(b,lid), p=alPlane(b,pid); if
 function alClose(b,lid){ const m=b.m, l=alLine(b,lid); if(!l) return err('Ligne introuvable.'); m.ln=m.ln.filter(x=>x!==l); m.fl.forEach(p=>{ if(p.ln===lid) p.ln=0; }); return ok('Ligne fermée ; ses avions sont disponibles.'); }
 function alGet(b,t,own,auto){ const m=b.m, T=AL_TY[t]; if(!T) return err('Modèle inconnu.');
   if(own){ if(!(auto? dlSpend(b,T.pr,'Achat : '+T.n) : metBuy(b,T.pr,'Achat d’un avion : '+T.n))) return err('Trésorerie insuffisante : '+eur(T.pr,0)+'.'); }
-  else { const dep=T.ls*30; if(mAvail(b)<dep) return err('Il faut '+eur(dep,0)+' de dépôt de garantie.'); mPayCap(b,'Dépôt de garantie : '+T.n,-dep); settleAccounts(); }
+  else { const dep=T.ls*30; if(auto? !dlSpend(b,dep,'Dépôt de garantie : '+T.n) : mAvail(b)<dep) return err('Il faut '+eur(dep,0)+' de dépôt de garantie.'); if(!auto){ mPayCap(b,'Dépôt de garantie : '+T.n,-dep); settleAccounts(); } }
   const p={id:m.nid++, t, own:own?1:0, ln:0, down:0, dep: own?0:T.ls*30}; m.fl.push(p); return ok(T.n+(own?' acheté.':' loué ('+eur(T.ls,0)+' par jour).')); }
 function alDrop(b,pid){ const m=b.m, p=alPlane(b,pid); if(!p) return err('Avion introuvable.'); const T=AL_TY[p.t];
   if(p.own){ mPayCap(b,'Revente : '+T.n,T.pr*.7); settleAccounts(); } else if(p.dep){ mPayCap(b,'Dépôt rendu : '+T.n,p.dep); settleAccounts(); }
@@ -238,13 +238,16 @@ function alAuto(b,mode,q){ const m=b.m;
 /* V1.5.8 : en délégation totale, la réserve achète aussi des places dans les tours et remplace les avions loués des lignes rentables */
 function alNextHub(b){ const m=b.m; return Object.values(AL_AP).filter(a=>a.hub&&!m.hubs.includes(a.id)&&alHubReq(b,a.id)<=m.img).sort((x,y)=>y.sz-x.sz)[0]; }
 function alLeasedOnGood(b){ const m=b.m; return m.fl.filter(p=>!p.own&&p.ln).map(p=>({p,l:alLine(b,p.ln)})).filter(x=>x.l&&(x.l.st||alLineDay(b,x.l,true)).net>0).sort((x,y)=>AL_TY[x.p.t].pr-AL_TY[y.p.t].pr)[0]; }
-function alNewLine(b,q){ const m=b.m, cands=[]; m.hubs.forEach(h=>alDests(b,h).filter(x=>!alCanLine(b,h,x.id)).forEach(x=>cands.push([h,x.id])));
-  if(!cands.length){ const h=m.hubs.filter(t=>((m.ext&&m.ext[t])||0)<3).sort((x,y)=>alHubUsed(b,y)-alHubUsed(b,x))[0]; return !!h&&dlCan(b,alExtCost(b,h),'Créneaux')&&alExt(b,h,true).ok; }   /* V2.5.7 : idem pour les créneaux */
-  const sc=[]; ['r70','m180','l300'].forEach(t=>{ const T=AL_TY[t]; if(mDlp(b)<=T.ls*30) return; const own=false;   /* location : la croissance reste rapide, le rachat vient ensuite (alInvest) */
+/* lignes envisageables, classées par gain ; all : sans tenir compte de la réserve (affichage des prochaines ouvertures) */
+function alCands(b,all){ const m=b.m, cands=[], sc=[]; m.hubs.forEach(h=>alDests(b,h).filter(x=>!alCanLine(b,h,x.id)).forEach(x=>cands.push([h,x.id])));
+  if(cands.length) ['r70','m180','l300'].forEach(t=>{ const T=AL_TY[t]; if(!all&&mDlp(b)<=T.ls*30) return; const own=false;   /* location : la croissance reste rapide, le rachat vient ensuite (alInvest) */
     const tp={id:-7, t, own:own?1:0, ln:-1, down:0, dep:0}; m.fl.push(tp);
     cands.forEach(([h,x])=>{ if(!alReach(t,alDist(h,x))) return; const l={id:-1, a:h, b:x, p:1, cab:1}; m.ln.push(l); const v=alLineDay(b,l,true).net; m.ln.pop(); if(v>0) sc.push([v,v,h,x,t,own]); });
     m.fl.pop(); });
-  if(!sc.length) return false; sc.sort((x,y)=>y[0]-x[0]);
+  return {cands, sc:sc.sort((x,y)=>y[0]-x[0])}; }
+function alNewLine(b,q){ const m=b.m, {cands,sc}=alCands(b);
+  if(!cands.length){ const h=m.hubs.filter(t=>((m.ext&&m.ext[t])||0)<3).sort((x,y)=>alHubUsed(b,y)-alHubUsed(b,x))[0]; return !!h&&dlCan(b,alExtCost(b,h),'Créneaux')&&alExt(b,h,true).ok; }   /* V2.5.7 : idem pour les créneaux */
+  if(!sc.length) return false;
   const k= rnd()<(1-q)*.8? Math.floor(rnd()*Math.min(5,sc.length)) : 0, c=sc[k];
   const r=alGet(b,c[4],c[5],true); if(!r.ok) return false; const p=m.fl[m.fl.length-1]; return alOpen(b,c[2],c[3],p.id).ok; }
 function alInvest(b){ const m=b.m, H=alNextHub(b);
@@ -258,6 +261,13 @@ function alBuyOut(b,id,auto){ const m=b.m, p=m.fl.find(x=>x.id===id); if(!p) ret
   if(!(auto? dlSpend(b,c,'Rachat : '+T.n) : metBuy(b,c,'Rachat d’un avion loué : '+T.n))) return err('Trésorerie insuffisante : '+eur(c,0)+'.');
   p.own=1; p.dep=0; return ok(T.n+' racheté '+eur(c,0)+' : il n’y a plus de loyer.'); }
 MET.airline.goal=function(b){ const H=alNextHub(b); if(H) return {n:'Place dans la tour : '+H.n, c:alHubCost(H.id), act:'hub', arg:H.id}; const x=alLeasedOnGood(b); return x? {n:'Rachat de l’'+AL_TY[x.p.t].n+' loué', c:alBuyOutCost(x.p), act:'own', arg:x.p.id} : null; };
+const ALPLAN={};
+MET.airline.planUse='les nouvelles lignes (dépôt de garantie des avions loués), les créneaux, les places dans les tours et l’achat, la location ou le rachat d’avions';
+MET.airline.plan=function(b){ const c=ALPLAN[b.id]; if(c&&c.d===S.day&&c.n===b.m.ln.length&&c.f===b.m.fl.length) return c.v;
+  const {cands,sc}=alCands(b,true), out=[], seen=new Set();
+  if(!cands.length){ const h=b.m.hubs.filter(t=>((b.m.ext&&b.m.ext[t])||0)<3).sort((x,y)=>alHubUsed(b,y)-alHubUsed(b,x))[0]; if(h) out.push({n:'créneaux à '+alAp(h).n,c:alExtCost(b,h)}); }
+  sc.forEach(x=>{ const k=x[2]+'-'+x[3]; if(out.length<3&&!seen.has(k)){ seen.add(k); out.push({n:'ligne '+alAp(x[2]).n+' – '+alAp(x[3]).n+' ('+AL_TY[x[4]].n+' loué)', c:AL_TY[x[4]].ls*30, d:x[0]}); } });
+  ALPLAN[b.id]={d:S.day,n:b.m.ln.length,f:b.m.fl.length,v:out}; return out; };
 function alData(){ return {AL_AP, AL_CO, AL_TY}; }
 
 /* V2.4.9 : image de marque, détail des facteurs (même calcul que la journée) ; [libellé, points, acquis?] */

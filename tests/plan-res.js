@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');(async()=>{const br=await chromium.launch();const p=await br.newPage({viewport:{width:400,height:900}});
+const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('[data-a="slotnew"]'); await p.click('[data-a="slotnew"]'); await p.click('[data-a="startnew"]'); await p.waitForTimeout(500);
+console.log(await p.evaluate(()=>{ S.cash=1e13; S.peakNW=1e14; if(S.tut) S.tut.off=true; const o=[];
+  const mk=def=>{ for(const c of Object.keys(D.CITIES)) for(const d of D.CITIES[c].d) for(const x of bldList(c,d.id)){ if(bldMaxLvl(x,def)<3||!rentBuilding(x.id).ok) continue; if(launchBiz(def,0,c,d.id,x.id,'T').ok){ const b=S.biz[S.biz.length-1]; b.status='active'; metState(b); return b; } } };
+  const a=mk('airline'), m=a.m; const H=Object.values(AL_AP).filter(x=>x.hub).map(x=>x.id); m.hubs=H.slice(0,1); m.ext={}; a.dlp=5e9; a.dl={md:'full'};
+  const P=dlPlan(a); o.push('AIR plan '+JSON.stringify(P.map(x=>x.n+' '+Math.round(x.c)+' '+Math.round(x.d||0))));
+  const r0=a.dlp, l0=m.ln.length; const ok=alNewLine(a,1); o.push('alNewLine '+ok+' lignes '+l0+'→'+m.ln.length+' réserve '+Math.round(r0)+'→'+Math.round(a.dlp));
+  o.push(dlPlanTxt(a,null).slice(0,260));
+  const s=mk('shipping'), q=s.m; const T=Object.values(SH_PT).filter(x=>x.tm).map(x=>x.id); q.tm=T.slice(0,2); q.ext={}; s.dlp=5e9; s.dl={md:'full'};
+  const P2=dlPlan(s); o.push('SHIP plan '+JSON.stringify(P2.map(x=>x.n+' '+Math.round(x.c)+' '+Math.round(x.d||0))));
+  const r1=s.dlp, l1=q.ln.length; const ok2=shNewLine(s,1); o.push('shNewLine '+ok2+' lignes '+l1+'→'+q.ln.length+' réserve '+Math.round(r1)+'→'+Math.round(s.dlp));
+  return o.join('\n'); }));
+console.log('ERR',errs.slice(0,5)); await br.close();})();
