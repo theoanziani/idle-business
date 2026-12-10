@@ -6,4 +6,5 @@
 <url><loc>{{SITE_URL}}/devis</loc></url>
 <url><loc>{{SITE_URL}}/mentions-legales</loc></url>
 <url><loc>{{SITE_URL}}/confidentialite</loc></url>
+<url><loc>{{SITE_URL}}/cgv</loc></url>
 </urlset>
