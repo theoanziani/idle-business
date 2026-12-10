@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<title>Devis gratuit · Votre projet de site en deux minutes · Noviz</title>
+<meta name="description" content="Décrivez votre projet de site en cinq questions et voyez une estimation en direct. Devis gratuit et sans engagement, réponse rapide.">
+<!-- @head -->
+</head>
+<body>
+<div class="nv">
+<canvas id="cv" class="cv" aria-hidden="true"></canvas>
+<div class="wrap"><!-- @header --></div>
+<main>
+<div class="wrap">
+<section class="phead"><div class="heroTxt" style="gap:14px"><span class="kicker" style="align-self:flex-start">Devis gratuit</span><h1 class="h1">Votre projet en deux minutes.</h1><p style="margin:0;color:var(--muted);font-size:18px;max-width:560px">Quelques questions, une estimation en direct, et Noviz vous recontacte très vite.</p></div><div class="la" aria-hidden="true"></div></section>
+<section class="sec" style="padding-top:0"><form class="wiz" id="wiz" novalidate data-key="{{WEB3FORMS_KEY}}">
+<div class="card" style="padding:24px">
+<div class="prog" aria-hidden="true"><i class="on"><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div><p style="margin:12px 0 0;font-size:13px;color:var(--muted)" id="stepN" aria-live="polite">Étape 1 sur 5</p>
+<div class="pane on"><h2 tabindex="-1">Quelle est votre activité ?</h2><div class="pick" data-key="type"><button type="button" class="pk" aria-pressed="false" data-v="Coiffure">Coiffure</button><button type="button" class="pk" aria-pressed="false" data-v="Institut de beauté">Institut de beauté</button><button type="button" class="pk" aria-pressed="false" data-v="Artisan">Artisan</button><button type="button" class="pk" aria-pressed="false" data-v="Autre">Autre</button></div><!-- @wiznav --></div>
+<div class="pane"><h2 tabindex="-1">Que voulez-vous ?</h2><div class="pick" data-key="form" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><button type="button" class="pk" aria-pressed="false" data-v="page">Site 1 page<small>500 €</small></button><button type="button" class="pk" aria-pressed="false" data-v="vitrine">Site vitrine<small>900 €</small></button><button type="button" class="pk" aria-pressed="false" data-v="refonte">Refonte<small>sur devis</small></button><button type="button" class="pk" aria-pressed="false" data-v="aide">Je ne sais pas encore<small>on en parle ensemble</small></button></div><!-- @wiznav --></div>
+<div class="pane"><h2 tabindex="-1">Des options ?</h2><div class="row"><span><b style="font-weight:600">Pages supplémentaires</b><br><small style="color:var(--muted)"><span id="pgInc">5 pages déjà incluses</span> · +100 € la page en plus</small></span><span class="stp"><button type="button" aria-label="Une page de moins" data-pg="-1">−</button><b id="pages" aria-live="polite">0</b><button type="button" aria-label="Une page de plus" data-pg="1">+</button></span></div><div class="row"><span><b style="font-weight:600">Design animé</b><br><small style="color:var(--muted)">+300 € / +400 €</small></span><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Design animé" data-opt="anim"><i></i></button></div><div class="row"><span><b style="font-weight:600">Fiche Google</b><br><small style="color:var(--muted)">sur devis</small></span><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Fiche Google" data-opt="google"><i></i></button></div><div class="row"><span><b style="font-weight:600">Maintenance</b><br><small style="color:var(--muted)">40 €/mois</small></span><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Maintenance" data-opt="maint"><i></i></button></div><p class="note">Liste non exhaustive : un autre besoin ? Précisez-le dans votre message, on étudie tout.</p><!-- @wiznav --></div>
+<div class="pane"><h2 tabindex="-1">Pour quand ?</h2><div class="pick" data-key="delay" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><button type="button" class="pk" aria-pressed="false" data-v="Dès que possible">Dès que possible</button><button type="button" class="pk" aria-pressed="false" data-v="Dans le mois">Dans le mois</button><button type="button" class="pk" aria-pressed="false" data-v="Date à convenir">Date à convenir</button></div><label class="fld" style="margin-top:16px">Votre site actuel (facultatif)<input type="url" name="site" placeholder="https://"></label><!-- @wiznav --></div>
+<div class="pane"><h2 tabindex="-1">Comment vous joindre ?</h2><p class="recap" id="recap"></p><div class="fgrid">
+<label class="fld">Nom<input name="nom" autocomplete="name" required></label><label class="fld">Commerce<input name="commerce" autocomplete="organization"></label>
+<label class="fld">E-mail<input type="email" name="email" autocomplete="email" required></label><label class="fld">Téléphone<input type="tel" name="telephone" autocomplete="tel"></label>
+<label class="fld full">Ville<input name="ville" autocomplete="address-level2"></label><label class="fld full">Message (facultatif)<textarea name="message" rows="3" style="min-height:96px"></textarea></label>
+<label class="hp" aria-hidden="true">Ne pas remplir<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
+<div class="nav2"><button type="button" class="btn btnG" data-nav="-1">← Retour</button><button type="submit" class="btn btnP ring" id="send">Envoyer ma demande →</button></div>
+<p class="privacy">Vos informations servent uniquement à répondre à votre demande. <a href="/confidentialite">Politique de confidentialité</a></p>
+<p class="err" id="err" role="alert" hidden>L'envoi n'a pas abouti. Appelez le <a href="tel:{{TEL_URI}}">{{TEL}}</a> ou écrivez à <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>.</p></div>
+<div class="done" id="done" role="status"><svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="#fff" opacity=".9"/><circle cx="42" cy="22" r="18" fill="#e9b949" opacity=".9"/><circle cx="32" cy="40" r="18" fill="#c8553d" opacity=".9"/></svg><b style="font-size:22px">Merci, c'est envoyé !</b><span style="opacity:.85">Noviz vous recontacte très vite.</span></div>
+</div>
+<div class="side" style="display:grid;gap:12px">
+<div class="estbar"><span><small>Estimation</small><span class="amt" id="estMain">—</span></span><small style="text-align:right;max-width:52%" id="estSub">Choisissez une formule</small></div>
+<p style="margin:0;font-size:13px;color:var(--muted)">Estimation indicative. Le devis final est gratuit et sans engagement.</p>
+<div class="card" style="padding:18px"><b>Pas encore d'idée précise ?</b><p style="margin:6px 0 0;font-size:14px;color:var(--muted)">Un simple appel suffit : on fait le point ensemble, gratuitement et sans engagement.</p><div class="mini"><a href="tel:{{TEL_URI}}">{{TEL}}</a><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></div></div>
+</div>
+</form></section>
+</div>
+</main>
+<!-- @footer -->
+</div>
+</body>
+</html>
